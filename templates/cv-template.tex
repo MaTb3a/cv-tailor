@@ -1,0 +1,76 @@
+%% cv-tailor — portable 1-page CV template
+%% Compile:  pdflatex cv.tex   (works locally or on Overleaf, no extra fonts)
+%% The skill fills every double-percent marker below with VERIFIED facts from the uploaded CV(s).
+%% Delete any whole section whose facts are not supported by the source CV(s).
+
+\documentclass[10pt,a4paper]{article}
+
+% ---------- Packages (all ship with a standard TeX Live / Overleaf) ----------
+\usepackage[a4paper,top=1.1cm,bottom=1.1cm,left=1.4cm,right=1.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Colors ----------
+\definecolor{accent}{HTML}{1a1a2e}
+\definecolor{linkcolor}{HTML}{0066cc}
+
+\hypersetup{colorlinks=true, urlcolor=linkcolor, linkcolor=linkcolor}
+
+% ---------- Section formatting ----------
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.4pt}\vspace{2pt}]
+\titlespacing{\section}{0pt}{6pt}{4pt}
+
+% ---------- Bullet style ----------
+\setlist[itemize]{leftmargin=1.2em, itemsep=1pt, parsep=0pt, topsep=2pt, label=\textbullet}
+
+% ---------- Custom commands ----------
+% \jobheader{Title}{Company / context}{Start}{End}
+\newcommand{\jobheader}[4]{%
+  \noindent\textbf{#1} \hfill \textit{#3 -- #4} \\ \textit{#2}\vspace{2pt}}
+
+% \projheader{Name}{Tech stack}
+\newcommand{\projheader}[2]{\textbf{#1} \quad {\small\color{gray}#2}}
+
+% ============================================================
+\begin{document}
+\pagestyle{empty}
+
+% ---------- HEADER ----------
+\begin{center}
+  {\LARGE\bfseries %%NAME%%}\\[4pt]
+  {\small %%CONTACT%%}
+\end{center}
+\vspace{-4pt}
+
+% ---------- SUMMARY ----------
+\section{Summary}
+%%SUMMARY%%
+
+% ---------- EXPERIENCE ----------
+\section{Experience}
+%%EXPERIENCE%%
+
+% ---------- PROJECTS ----------  (delete this whole section if no projects in source CV)
+\section{Projects}
+%%PROJECTS%%
+
+% ---------- SKILLS ----------
+\section{Skills}
+\begin{tabular}{@{}p{3.2cm} p{13.2cm}}
+%%SKILLS%%
+\end{tabular}
+
+% ---------- EDUCATION ----------
+\section{Education}
+%%EDUCATION%%
+
+% ---------- EXTRAS ----------  (certifications / competitive programming / awards; delete if unused)
+%%EXTRAS%%
+
+\end{document}

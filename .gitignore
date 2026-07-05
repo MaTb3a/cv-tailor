@@ -1,0 +1,8 @@
+.DS_Store
+cv-output/
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
