@@ -1,0 +1,53 @@
+%% cv-tailor — polished two-column human template (deedy, reversed)
+%% Compile:  tectonic cv-human.tex   (needs XeLaTeX-class engine + the fonts/ dir)
+%% REQUIRES, in the same folder: deedy-resume-reversed.cls  and  fonts/ (lato, raleway).
+%% The skill copies both next to this file, then fills every %%TOKEN%% with
+%% VERIFIED facts (identical content to cv-ats.tex — only the layout differs).
+%% This layout is for HUMAN readers; use cv-ats.tex for ATS/job portals.
+
+\documentclass[]{deedy-resume-reversed}
+
+\begin{document}
+
+% \namesection{Name}{role-flavored tagline mirroring the JD}
+\namesection{%%NAME%%}{%%TAGLINE%%}
+
+% ---------- Left (wide) column: Summary + Experience + Projects ----------
+\begin{minipage}[t]{0.62\textwidth}
+
+\section{Summary}
+%%SUMMARY%%
+\sectionsep
+
+\section{Experience}
+% Repeat this block per role:
+% \runsubsection{Title}\descript{ · Employer}
+% \location{Sep 2022 – Present · City}
+% \begin{tightemize}
+%   \item Outcome-first bullet (every number traces to the evidence ledger).
+% \end{tightemize}
+% \sectionsep
+%%EXPERIENCE%%
+
+\section{Projects}   % delete this section if the profile lists no projects
+%%PROJECTS%%
+
+\end{minipage}
+\hfill
+% ---------- Right (narrow) column: Skills + Education + Extras ----------
+\begin{minipage}[t]{0.34\textwidth}
+
+\section{Skills}
+%%SKILLS%%
+\sectionsep
+
+\section{Education}
+%%EDUCATION%%
+\sectionsep
+
+% Certifications / awards / competitive programming — delete if unused
+%%EXTRAS%%
+
+\end{minipage}
+
+\end{document}

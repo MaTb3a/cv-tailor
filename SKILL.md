@@ -1,274 +1,163 @@
 ---
 name: cv-tailor
 description: >
-  Tailor a 1-page CV to a specific job description from the user's OWN uploaded
-  material. The user attaches one or more existing CV/résumé PDFs plus a job
-  description (pasted text or PDF). The skill scans the PDFs into a verified
-  fact base, ranks the JD requirements, selects and rephrases ONLY real facts
-  to fit the role, fills a portable single-column LaTeX template (compiles with
-  pdflatex / Overleaf), and ends with an overall summary plus a weighted
-  match percentage and a list of gaps. It never invents skills, numbers, or
-  experience the source CVs do not contain. Shareable: contains no personal
-  data and works for anyone.
-  Trigger: user uploads/points to CV PDF(s) + a job description and says
-  "build cv", "tailor cv", "tailor my cv", or "build my cv".
+  Use when the user wants a CV / résumé / resume tailored to a specific job — they
+  paste or attach a job description and say "build cv", "build my cv", "tailor cv",
+  "tailor my cv", or "cv", or attach CV/résumé PDF(s). Also use when they want to
+  add to or correct their career profile, or ask how well they match a role. Covers
+  CV writing, ATS optimization, and match scoring. Never fabricates facts.
 ---
 
 # CV Tailor
 
-Tailor a one-page CV to a job description using only the user's own uploaded CV(s).
-Designed to be shared across a team: no hardcoded personal data, minimal setup.
+Tailor a CV to a specific job using ONLY the user's verified facts. This tool keeps
+a **living career profile** on disk, so after the first run the user never
+re-uploads — it reads the profile, tailors, and learns from each run. Its core
+value is **honesty**: every line traces to a source, and gaps are reported, never
+faked.
 
-## Trigger
+## HARD RULES — non-negotiable
 
-User provides **(a)** one or more existing CV/résumé PDFs and **(b)** a job
-description (pasted text or a PDF), with a signal like "build cv", "tailor cv",
-"build my cv", or "tailor my cv".
+1. **Trace every line to the profile.** Every metric, date, title, employer,
+   skill, and project on a generated CV must come from `master-profile.md` /
+   `evidence-ledger.md` or something the user says in chat (which is then merged
+   in). Not in the source ⇒ not on the CV.
+2. **Never invent, inflate, or round up.** No fabricated numbers, seniority,
+   tenure, tech, or outcomes. Don't upgrade "familiar with" to "expert in".
+3. **Gaps are reported, not faked** (see the match report).
+4. **"Say it out loud" test** on every bullet — if the user couldn't defend the
+   sentence in an interview, soften it to what the source supports or cut it.
+5. **Honesty flags win.** Never place a figure flagged `NOT FOUND`, and never
+   place a `Confidential=Y` (NDA/internal) figure on a public/portal CV.
+6. **One page** unless the locale preset allows more. Trim order: certs → extras
+   → least-relevant projects → least-relevant older bullets.
+7. **Privacy.** The profile is personal data. NEVER write profile content or
+   generated CVs into this skill's repo. They live in the profile directory only.
 
----
+## Step 0 — Locate the profile
 
-## HARD RULES — NON-NEGOTIABLE
+Resolve the profile directory, in order:
+1. `$CV_TAILOR_PROFILE_DIR`
+2. pointer file `~/.config/cv-tailor/config` (a single line: the path)
+3. default `~/Documents/cv-research/`
 
-1. **Trace every line to the source.** Every fact on the generated CV — every
-   metric, date, title, employer, skill, project — MUST come from the uploaded
-   CV PDF(s) or the user's chat messages. If it is not in the source, it does
-   not go on the CV. No exceptions.
-2. **Never invent, inflate, or round up.** Do not fabricate numbers, seniority,
-   tenure, technologies, or outcomes. Do not "round" a metric. Do not upgrade
-   "familiar with" into "expert in".
-3. **Gaps are reported, not faked.** When the JD asks for something the source
-   CVs don't support, list it as a gap in the match report. Never paper over it
-   with vague filler.
-4. **Generate nothing not required.** Output only the tailored CV, the match
-   report, and (if possible) the compiled PDF. Do not add cover letters, extra
-   files, advice docs, or sections the JD does not need and the source does not
-   support. No filler to "fill the page" — a clean shorter section beats padding.
-5. **One page, always.** If content overflows, trim lowest-priority material in
-   this order: certifications → extras/awards → least-relevant projects →
-   least-relevant older bullets. Never shrink fonts/margins below the template.
-6. **Honest framing of adjacent skills.** Frame a skill at the depth the source
-   supports (exposure / coursework / project / production). Never present an
-   adjacent or one-off skill as production depth unless the source says so.
+**Bootstrap (first run / empty profile):** if the directory or `master-profile.md`
+is missing, create the directory and the four skeleton files from
+`references/profile-schema.md`, then ask the user to attach their CV(s) so the
+profile can be seeded (Step 2). Don't proceed to tailoring with an empty profile.
 
----
+## Workflow
 
-## WORKFLOW — run end-to-end in ONE shot (no mid-way stop)
+Run in order. **Step 6 is a STOP gate** (unless the user opted into the fast path).
 
 ```
-Step 1  Collect inputs (CV PDFs + JD)
-Step 2  Scan the PDFs  → extract text
-Step 3  Build the verified FACT BASE (merge all CVs)
-Step 4  Read + RANK the JD requirements (+ ATS keywords)
-Step 5  MAP each requirement → a verified fact; mark matched / partial / gap
-Step 6  Select + rephrase content (verified facts only)
-Step 7  Fill the LaTeX template → write cv.tex (1 page)
-Step 8  Self-check (1 page, ATS, every line traceable) + compile to PDF
-Step 9  Write match-report.md + report summary & match % in chat
+0  Locate profile (bootstrap if empty)
+1  Collect inputs: JD (required) + any NEW CV/notes (optional)
+2  Ingest & MERGE new material into the profile (never invent)
+3  Research the company (public web)
+4  Rank JD requirements + keyword tiers (must=3 / preferred=2 / nice=1)
+5  Map each requirement → verified fact (matched/partial/gap) + defensibility check
+6  CONFIRM GATE — show brief + ranking + mapping + gaps + provisional score → WAIT
+7  Select content (honor preferences.md)
+8  Render dual output (cv-ats.tex + cv-human.tex) → compile → self-check
+9  Report decomposed match score + strengths + gaps + file paths
+10 Learn: update preferences.md, evidence-ledger.md, applications.md
 ```
 
-Only pause if a required input is missing or a PDF has no extractable text
-(see Step 2). Otherwise complete all steps without stopping.
+### Step 1 — Collect inputs
+The **job description** is required (pasted text or PDF). A CV upload is optional
+once the profile exists. If a provided PDF has no extractable text (scanned), say
+so and ask for a text PDF or pasted text — don't guess its contents.
 
----
+### Step 2 — Ingest & merge
+If the user provided new material, extract it and merge into the profile:
+- Add new roles/bullets/projects/skills to `master-profile.md`; **dedupe** against
+  existing entries, keeping the richest accurate version.
+- Add each new metric to `evidence-ledger.md` with a confidence and source trace.
+- **Conflicts** (a new value disagrees with an existing fact) are surfaced to the
+  user, never silently overwritten. Append to the `Corrections` list only with the
+  user's confirmation.
+With no new material, just load the existing profile.
 
-## Step 1 — Collect inputs
+### Step 3 — Research the company (public web)
+A tight brief (5–8 bullets): division/team that owns the role, products & public
+tech stack, exact vocabulary to mirror, likely ATS (Workday/Greenhouse/…; assume
+strict if unknown), and any relevant public signal. **Public sources only.**
 
-Confirm you have:
-- **At least one CV/résumé PDF** (the user attaches it in chat or gives a folder/path).
-- **A job description** (pasted text or a PDF).
+### Step 4 — Rank JD + keyword tiers
+Ranked list, most-emphasized first. Tag each requirement **must-have (3) /
+preferred (2) / nice-to-have (1)** and note the exact ATS keyword (the JD's own
+noun). Capture Company (folder-safe), role type, seniority, stack. Keywords go
+**in context inside real bullets**, never a stuffed list (see references/ats-rules.md).
 
-If either is missing, ask for it once, then continue. If multiple CVs are
-provided, use them all (Step 3 merges them).
+### Step 5 — Map → facts, flag gaps
+Build a table: **requirement → verified fact (source) → status** (matched 1.0 /
+partial 0.5 / gap 0.0). Run the "say it out loud" check on candidate bullets.
+Compute the provisional decomposed score (references/scoring-rubric.md).
 
----
+### Step 6 — CONFIRM GATE (default ON)
+Show the user: company brief, ranked requirements, the mapping table, the explicit
+gap list, defensibility flags, and the provisional score. **Wait for approval or
+edits before writing any LaTeX.**
+**Fast path:** if the user said "just build it" / "no confirm" (now or in
+`preferences.md`), skip the wait and go straight to Step 7.
 
-## Step 2 — Scan the PDFs
+### Step 7 — Select content
+Choose facts that satisfy the highest-ranked requirements, honoring
+`preferences.md` (tone, spelling, section order, template choice, locale preset —
+references/locale-presets.md). Summary names the role's domain in the JD's
+vocabulary. Weight depth by real tenure/substance, not only topical relevance.
 
-Read each CV PDF with the file Read tool (it extracts selectable text from PDFs).
-Also read the JD if it was provided as a PDF.
+### Step 8 — Render dual output
+Create `<profile-dir>/cv-builds/<Company>/`. Produce BOTH, from the **same**
+verified content (facts identical; only layout differs):
+- **`cv-ats.tex`** (portal-facing) — copy `templates/cv-ats.tex`, fill `%%TOKENS%%`.
+- **`cv-human.tex`** (human-facing) — copy `templates/cv-human.tex` **and**
+  `templates/deedy-resume-reversed.cls` **and** `templates/fonts/` into the folder,
+  then fill `%%TOKENS%%`.
+Delete any whole section the profile can't support (never leave an empty heading or
+a leftover `%%...%%`). Escape LaTeX specials in inserted text: `& % $ # _ { } ~ ^ \`.
 
-- If a PDF returns **empty or garbled** text, it is likely a scanned image.
-  Tell the user that file could not be read and ask for a text-based PDF or
-  pasted text. Do not guess its contents.
+Compile from inside the folder with the first engine present:
+`tectonic <file>.tex` → `pdflatex -interaction=nonstopmode` → `xelatex` /
+`latexmk -pdf`. `cv-human.tex` needs a XeLaTeX-class engine (tectonic or xelatex).
+If a compile fails, read the log and fix (usually an unescaped special char). If NO
+engine is installed, skip compiling and tell the user to paste the `.tex` into
+https://overleaf.com and Recompile. Verify each PDF is one page; if it overflows,
+trim per Hard Rule 6 and recompile.
 
----
+### Step 9 — Report
+Write `<profile-dir>/cv-builds/<Company>/match-report.md` and report in chat using
+the format in references/scoring-rubric.md: decomposed score + band, one-line fit
+summary, strengths (top matched must-haves), gaps (missing must-haves first), and
+full file paths (both `.tex`, the PDFs if compiled, the report). If not compiled,
+give the one-line Overleaf instruction. **Enforce the hard gates** — if any line is
+untraceable, any `NOT FOUND`/confidential figure slipped in, or any bullet fails
+the defensibility test, fix it before reporting.
 
-## Step 3 — Build the verified fact base
+### Step 10 — Learn
+Persist what this run taught the tool:
+- `preferences.md` — template/tone/spelling/order choices and any edits the user
+  made; correction phrasings.
+- `evidence-ledger.md` — any new figures with confidence + trace.
+- `applications.md` — append a row: date, company, role, JD link, score, output
+  path, status `applied`.
 
-From the extracted text, assemble a structured pool of the user's REAL facts:
-- **Identity & contact:** name, email, phone, links (LinkedIn/GitHub/site), location.
-- **Experience:** each role → title, employer, dates, location, bullets + metrics.
-- **Projects:** name, stack, one-line outcome.
-- **Skills:** grouped (languages / backend / infra / systems / tools / domain).
-- **Education, certifications, competitive/awards, languages.**
-
-Merge duplicates across multiple CVs into the richest accurate version. Keep the
-strongest wording, but never combine two facts into a claim neither CV made.
-This fact base is the ONLY source allowed for the CV.
-
----
-
-## Step 4 — Read + rank the JD requirements
-
-Produce a ranked list (most-emphasized first). For each requirement capture:
-- the requirement in the JD's own words,
-- **must-have** vs **nice-to-have**,
-- the exact **ATS keyword(s)** to mirror (noun forms, e.g. "real-time audio",
-  "Kubernetes", "CI/CD", "REST API").
-
-Also note: **Company** (folder-safe name), **role type**, **seniority level**,
-**stack mentioned**. Mirror the JD's exact noun where it is truthful; pair each
-acronym with its expansion once; keywords must appear inside real bullets, never
-as a stuffed list.
-
----
-
-## Step 5 — Map requirements → verified facts
-
-Build a table: **JD requirement → matching fact from the fact base → status**,
-where status is **matched** (1.0), **partial** (0.5), or **gap** (0.0).
-For every gap, say so plainly. This table drives both content selection and the
-match percentage.
-
-### Match percentage (transparent, weighted)
-- Weight: **must-have = 3**, **nice-to-have = 1**.
-- `score % = round( Σ(weight × status) / Σ(weight) × 100 )`.
-- Bands: **≥80** strong · **60–79** solid · **40–59** stretch · **<40** weak.
-
----
-
-## Step 6 — Select + rephrase content
-
-Choose the facts that best satisfy the highest-ranked requirements:
-- **Summary:** 2–3 lines, name the role's domain, use the JD's vocabulary —
-  built only from real facts.
-- **Experience:** keep the most relevant roles; pick the bullets that hit
-  ranked requirements. Rephrase for clarity and JD vocabulary, but never change
-  the underlying fact, number, or scope.
-- **Projects:** include only if present in the source; pick the 2–3 most relevant.
-- **Skills:** lead with what the JD cares about; drop irrelevant rows.
-- **Education / certs / extras:** include only if in the source AND useful;
-  drop to save space per Hard Rule 5.
-
-Bullet style: action verb first; outcome a non-specialist understands; XYZ
-(did X, measured by Y, via Z) when the source supports it.
-
----
-
-## Step 7 — Fill the LaTeX template
-
-1. Create the output folder: `./cv-output/<Company>/` (relative to where the
-   session runs; `<Company>` = folder-safe name from Step 4).
-2. Copy `templates/cv-template.tex` (next to this skill) to `cv.tex` there.
-3. Replace every `%%PLACEHOLDER%%` with the selected content. **Delete any whole
-   section** with no supporting facts (e.g. remove the Projects section entirely
-   if the source CVs list none) — never leave an empty heading or a placeholder.
-
-Placeholder cheatsheet (LaTeX to emit):
-
-```latex
-%%NAME%%      Jane Doe
-%%CONTACT%%   jane@example.com \quad \href{https://linkedin.com/in/janedoe}{linkedin.com/in/janedoe} \quad Berlin, Germany
-%%SUMMARY%%   Backend engineer with 4 years building ... (2–3 lines, no bullets)
-
-%%EXPERIENCE%%
-\jobheader{Senior Backend Engineer}{Acme GmbH · Berlin}{2022}{Present}
-\begin{itemize}
-  \item Built ... that ... reducing ... by 30\% (only if 30\% is in the source).
-\end{itemize}
-\vspace{4pt}
-
-%%PROJECTS%%
-\projheader{ProjectName}{Go · PostgreSQL · Docker}
-\begin{itemize}
-  \item One tight sentence: what it does + outcome.
-\end{itemize}
-\vspace{4pt}
-
-%%SKILLS%%
-  \textbf{Languages} & Go, Python, TypeScript \\[2pt]
-  \textbf{Backend}   & REST APIs, PostgreSQL, gRPC \\[2pt]
-  \textbf{Infra}     & Docker, Kubernetes, CI/CD \\
-
-%%EDUCATION%%
-\noindent\textbf{Technical University of Berlin} \hfill \textit{2018}\\
-B.Sc. in Computer Science
-
-%%EXTRAS%%
-\section{Certifications}
-\begin{itemize}
-  \item AWS Certified Solutions Architect — Associate (2023)
-\end{itemize}
-```
-
-Escape LaTeX special characters in all inserted text: `& % $ # _ { } ~ ^ \`.
-
----
-
-## Step 8 — Self-check + compile
-
-Checklist (must all pass before reporting):
-- [ ] Every line on the CV traces to the fact base (Hard Rule 1).
-- [ ] No invented or rounded numbers; no upgraded seniority/skill depth.
-- [ ] Every must-have JD keyword that is truthful appears in context.
-- [ ] Acronyms paired with expansion once.
-- [ ] No empty sections / leftover `%%...%%` placeholders.
-- [ ] Fits on **one page**.
-
-Compile from inside `./cv-output/<Company>/` using whichever engine is installed
-(check in this order, use the first one found):
-- `tectonic cv.tex`  (preferred when present — single binary, auto-fetches packages)
-- `pdflatex -interaction=nonstopmode cv.tex`
-- `latexmk -pdf cv.tex`
-
-- If compilation fails, read the log, fix the `.tex`, recompile (the cause is
-  almost always an unescaped special character — see Step 7).
-- If NO LaTeX engine is installed, skip compiling and tell the user they can
-  paste `cv.tex` into https://overleaf.com and click Recompile (no setup needed).
-
-Verify the result is a single page; if it overflows, trim per Hard Rule 5 and
-recompile.
-
----
-
-## Step 9 — Write the match report + report to user
-
-Write `./cv-output/<Company>/match-report.md` containing:
-- **Match: NN% — <band>** (one line).
-- **Summary:** 2–4 sentences on overall fit.
-- **Requirement breakdown:** a table of JD requirement → matched / partial / gap
-  → which CV fact covers it.
-- **Gaps:** the missing must-haves and nice-to-haves, listed plainly.
-- **Notes:** anything trimmed for the 1-page limit or any unreadable PDF.
-
-Then in chat, report concisely:
-1. **Match: NN% (<band>)**
-2. One-line **summary** of fit.
-3. **Strengths** (top matched requirements).
-4. **Gaps** (missing must-haves first).
-5. **Files saved:** full paths to `cv.tex`, the PDF (if compiled), and `match-report.md`.
-6. If not compiled: the one-line Overleaf instruction.
-
----
-
-## CV best practices (baked into every output)
-
-- Outcome first — lead each bullet with a result a non-specialist recruiter gets.
-- Weight by substance: depth should match real tenure/contribution, not only
-  topical relevance.
-- Action verb first (Built / Led / Shipped / Designed / Reduced / Automated).
-- Numbers anchor bullets — and every number traces to the source CV.
-- Mirror the JD's exact noun where truthful. No jargon without context.
-- Human tone: no passive voice, no "responsible for", no "assisted with".
-
----
+## Self-check (before reporting)
+Run the checklist in references/ats-rules.md (single-column ATS, contact in body,
+standard headings, consistent dates, keywords in context not stuffed, one page,
+every line traceable, every bullet defensible, compiles clean).
 
 ## File reference
 
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | This workflow |
-| `templates/cv-template.tex` | Portable single-column 1-page template (pdflatex/Overleaf) |
-| `./cv-output/<Company>/cv.tex` | Generated tailored CV (per run) |
-| `./cv-output/<Company>/cv.pdf` | Compiled PDF (if a LaTeX engine is present) |
-| `./cv-output/<Company>/match-report.md` | Match %, summary, requirement breakdown, gaps |
+| `references/profile-schema.md` | The four profile files + fields (canonical) |
+| `references/scoring-rubric.md` | Decomposed match score + bands + hard gates |
+| `references/ats-rules.md` | ATS-safety + CV best practices + self-check |
+| `references/locale-presets.md` | Country presets (length/photo/dates) |
+| `templates/cv-ats.tex` | Single-column ATS-safe template (pdflatex/tectonic) |
+| `templates/cv-human.tex` + `deedy-resume-reversed.cls` + `fonts/` | Two-column human template (XeLaTeX/tectonic) |
+| `fixtures/` | Sample profile + JD to validate the skill end-to-end |
+| `<profile-dir>/` | The user's living profile + `cv-builds/<Company>/` outputs (NEVER in this repo) |

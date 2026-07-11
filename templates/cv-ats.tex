@@ -1,7 +1,9 @@
-%% cv-tailor — portable 1-page CV template
-%% Compile:  pdflatex cv.tex   (works locally or on Overleaf, no extra fonts)
-%% The skill fills every double-percent marker below with VERIFIED facts from the uploaded CV(s).
-%% Delete any whole section whose facts are not supported by the source CV(s).
+%% cv-tailor — ATS-safe single-column template
+%% Compile:  tectonic cv-ats.tex   (also pdflatex / Overleaf — no extra fonts)
+%% The skill fills every %%TOKEN%% with VERIFIED facts from master-profile.md.
+%% Delete any whole section whose facts the profile does not support.
+%% ATS rules (see references/ats-rules.md): single column, contact in the BODY
+%% (never a header/footer), standard headings, no content tables/graphics.
 
 \documentclass[10pt,a4paper]{article}
 
@@ -19,10 +21,9 @@
 % ---------- Colors ----------
 \definecolor{accent}{HTML}{1a1a2e}
 \definecolor{linkcolor}{HTML}{0066cc}
-
 \hypersetup{colorlinks=true, urlcolor=linkcolor, linkcolor=linkcolor}
 
-% ---------- Section formatting ----------
+% ---------- Section formatting (standard headings, ATS-readable) ----------
 \titleformat{\section}{\large\bfseries\color{accent}}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.4pt}\vspace{2pt}]
 \titlespacing{\section}{0pt}{6pt}{4pt}
 
@@ -30,10 +31,9 @@
 \setlist[itemize]{leftmargin=1.2em, itemsep=1pt, parsep=0pt, topsep=2pt, label=\textbullet}
 
 % ---------- Custom commands ----------
-% \jobheader{Title}{Company / context}{Start}{End}
+% \jobheader{Title}{Employer / location}{Start}{End}   dates like "Sep 2022" / "Present"
 \newcommand{\jobheader}[4]{%
   \noindent\textbf{#1} \hfill \textit{#3 -- #4} \\ \textit{#2}\vspace{2pt}}
-
 % \projheader{Name}{Tech stack}
 \newcommand{\projheader}[2]{\textbf{#1} \quad {\small\color{gray}#2}}
 
@@ -41,7 +41,7 @@
 \begin{document}
 \pagestyle{empty}
 
-% ---------- HEADER ----------
+% ---------- HEADER (in the body — NOT a page header/footer) ----------
 \begin{center}
   {\LARGE\bfseries %%NAME%%}\\[4pt]
   {\small %%CONTACT%%}
@@ -56,7 +56,7 @@
 \section{Experience}
 %%EXPERIENCE%%
 
-% ---------- PROJECTS ----------  (delete this whole section if no projects in source CV)
+% ---------- PROJECTS ----------  (delete this whole section if the profile lists none)
 \section{Projects}
 %%PROJECTS%%
 
@@ -70,7 +70,7 @@
 \section{Education}
 %%EDUCATION%%
 
-% ---------- EXTRAS ----------  (certifications / competitive programming / awards; delete if unused)
+% ---------- EXTRAS ----------  (certifications / awards / competitive; delete if unused)
 %%EXTRAS%%
 
 \end{document}
