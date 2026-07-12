@@ -7,6 +7,13 @@
 
 \documentclass[]{deedy-resume-reversed}
 
+%% Keep it to one page: clear the default header/footer and tighten section
+%% spacing (deedy's default \sectionsep is 8pt).
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionsep}{\vspace{5pt}}
+
 \begin{document}
 
 % \namesection{Name}{role-flavored tagline mirroring the JD}
