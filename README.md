@@ -22,24 +22,49 @@ ATS-safe CV without the copy-paste grind — and without lying on their resume.
 
 No account, API key, or config beyond the one install command below.
 
-## 60-second quickstart
+## Getting started (step by step)
 
-```bash
-# 1. Get the skill
-git clone https://github.com/MaTb3a/cv-tailor.git
-cd cv-tailor
+The full tool runs in **Claude Code or Cursor**. If you only have Claude in the browser
+today, see Path B — and the [roadmap](#roadmap).
 
-# 2. Install it into Claude Code and Cursor
-bash install.sh
-```
+### A. From scratch with Claude Code (recommended)
 
-Then, **in a chat**:
+1. **Install Claude Code** — <https://claude.com/claude-code> — and sign in with your
+   Claude account. *(Cursor works too; the steps are identical.)*
+2. **Get the skill and install it:**
+   ```bash
+   git clone https://github.com/MaTb3a/cv-tailor.git
+   cd cv-tailor
+   bash install.sh
+   ```
+   This copies it into `~/.claude/skills/cv-tailor/` (and Cursor). Nothing else to set up.
+3. *(Optional, for local PDFs)* install LaTeX: `brew install tectonic`. Skip it and use
+   Overleaf instead if you prefer.
+4. **Open a chat in Claude Code** and:
+   - paste the **job description** (or attach it as a PDF),
+   - **first run only** — attach your **CV PDF** (a text PDF, not a scan),
+   - type **`build my cv`**.
+5. It shows the requirement→fact **mapping and any gaps**. Approve (or edit) — then it
+   writes `cv-human.tex`, `cv-ats.tex`, and a **match report** into
+   `~/Documents/cv-research/cv-builds/<Company>/`.
+6. **Get the PDF** — auto-built if LaTeX is installed; otherwise paste into Overleaf
+   (see [Getting the PDF](#getting-the-pdf)).
 
-1. **Paste the job description** (or attach it as a PDF).
-2. **First run only:** attach your CV PDF so it can learn your background.
-3. Type **`build my cv`**.
+From the second run on, just paste a new JD and say **`build my cv`** — your profile is
+already saved.
 
-That's it. It shows you the plan, you approve, and it writes your CV.
+### B. If you only have Claude in the browser/app (today)
+
+The skill installs to your local machine, and the browser can't see your local files —
+so **it can't run cv-tailor natively yet** (native browser support is on the
+[roadmap](#roadmap)). Two options right now:
+
+- **Best:** use **Claude Code** (Path A) for the real, automated, honesty-checked output.
+- **Manual stopgap:** open [`templates/cv-human.tex`](templates/cv-human.tex), paste its
+  contents into a browser chat, give Claude your real facts, and ask it to fill *that
+  exact structure*; then paste the result into [Overleaf](https://overleaf.com) (upload
+  `deedy-resume-reversed.cls` + `fonts/`) to compile. You lose the living profile and the
+  automatic honesty checks — so **proofread every line yourself**.
 
 ## How it works
 
@@ -101,12 +126,16 @@ To use a custom location: `CV_TAILOR_PROFILE_DIR=~/my-cv bash install.sh`.
   contents, and click **Recompile**. For the human CV, also upload the
   `deedy-resume-reversed.cls` and `fonts/` the tool placed in your build folder.
 
-## Tips
+## Use it well (efficiency tips)
 
-- Uploaded PDFs need **selectable text** (a normal exported CV). A scanned image can't be
-  read — export a text PDF or paste the text.
-- Add new wins anytime — *"add this: shipped X, cut latency 30%"* — and the profile
+- **Seed once, reuse forever.** After the first run your profile is saved — next time just
+  paste a JD and say `build my cv`, no re-upload.
+- **Add wins as they happen** — *"add this: shipped X, cut latency 30%"* — and the profile
   absorbs them for every future CV.
+- **Skip the review when you trust it** — say `just build it` to go straight to output.
+- **Custom profile location** — `CV_TAILOR_PROFILE_DIR=~/my-cv bash install.sh`.
+- **Feed it text PDFs, not scans** — a scanned image can't be read; export a text PDF or
+  paste the text.
 
 ## What's inside
 
@@ -126,4 +155,5 @@ Actively evolving toward being genuinely useful for job seekers worldwide:
 - **Now:** living profile · company research · dual ATS/human output · honest match score.
 - **Next:** sharper bullet-writing + deeper job-description reading (the "brain" upgrade).
 - **Later:** a no-LaTeX / one-click output path, more locales and languages, cover
-  letters, and application coaching.
+  letters, application coaching, and a version that runs in the **Claude apps (browser)** —
+  not just Claude Code.
