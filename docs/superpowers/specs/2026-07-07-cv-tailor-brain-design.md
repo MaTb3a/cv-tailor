@@ -264,6 +264,14 @@ worldwide** can rely on. Order is recommended, not rigid.
   (what a human sees in the top third), **gap-coaching** (transferable framing,
   bridgeable vs dealbreaker, what to say in cover letter/interview), **interview-
   question prep** from the JD, and **explain-my-score / how-to-improve** narration.
+- **Phase 6 — Run everywhere (claude.ai Skill):** package cv-tailor as a Claude Skill
+  usable in the claude.ai apps, not just Claude Code/Cursor. Bundles SKILL.md +
+  references + templates + `.cls` + fonts. **Profile model = a claude.ai Project**
+  (persistent knowledge; the skill emits an updated profile file for the user to
+  re-save when it learns). **PDF** = emit `.tex` as downloads → Overleaf (assume no
+  in-browser LaTeX). Note the privacy shift: the profile then lives in Anthropic's
+  cloud, not just locally. Orthogonal to the feature phases — can be pulled forward
+  once Phase 1 ships.
 - **Candidate (unscheduled):** hard/soft skill split (A) if B proves insufficient for
   skills-based screening.
 
